@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otomatik Analiz | Instagram Analiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #0d0d1f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #fff;
+        }
+
+
+        /* Custom Select Box Styling */
+        select.form-control {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-color: rgba(0, 0, 0, 0.3);
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.8)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+            padding-right: 45px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        select.form-control option {
+            background-color: #1e1e2e;
+            color: #fff;
+            padding: 10px;
+        }
+
+        .info-box {
+            background: rgba(79, 172, 254, 0.1);
+            border-left: 4px solid #4facfe;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 25px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> Otomatik Tarih Analizi</h1>
+            <p>Seçilen tarihteki gönderiniz ile grup üyelerini karşılaştırın</p>
+        </div>
+
+        <div class="info-box">
+            <i class="fas fa-info-circle"></i> Bu modül, giriş yaptığınız hesabın seçilen tarihteki ilk gönderisini
+            (Post/Reels) otomatik bulur ve aşağıya yapıştıracağınız grup listesi ile karşılaştırır.
+        </div>
+
+
+        <form action="/otomatik_analiz" method="POST">
+            <div class="form-group">
+                <label for="target_date"><i class="far fa-calendar-alt"></i> Tarih Seçin</label>
+                <input type="date" id="target_date" name="target_date" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="thread_id"><i class="fas fa-users"></i> Instagram Grubu Seç (Opsiyonel)</label>
+                <div style="display: flex; gap: 10px;">
+                    <select id="thread_id" class="form-control" style="flex: 1;">
+                        <option value="">Yükleniyor...</option>
+                    </select>
+                    <button type="button" class="btn"
+                        style="width: auto; padding: 0 20px; font-size: 14px; white-space: nowrap;"
+                        onclick="fetchParticipants()">
+                        <i class="fas fa-magic"></i> Üyeleri Çek
+                    </button>
+                </div>
+                <small style="color: rgba(255,255,255,0.5); font-size: 11px;">* Grubu seçip 'Üyeleri Çek' dediğinizde, o
+                    tarihte link paylaşanlar aşağıya otomatik yazılır.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="group_logs"><i class="fas fa-file-alt"></i> Katılımcı Listesi</label>
+                <textarea id="group_logs" name="group_logs" class="form-control"
+                    placeholder="Grup sohbet geçmişini buraya yapıştırabilir veya yukarıdaki 'Üyeleri Çek' butonu ile otomatik doldurabilirsiniz."
+                    required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label style="margin-bottom: 10px; display: block;">Kontrol Seçenekleri:</label>
+                <div style="display: flex; gap: 20px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="check_likes" name="check_likes" value="1">
+                        <label for="check_likes" style="margin: 0; cursor: pointer;">Beğeni</label>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="check_comments" name="check_comments" value="1" checked>
+                        <label for="check_comments" style="margin: 0; cursor: pointer;">Yorum</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">
+                <i class="fas fa-search"></i> Analizi Başlat
+            </button>
+        </form>
+
+        <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Ana Sayfaya Dön</a>
+    </div>
+
+    <!-- Tarih alanına bugünün tarihini otomatik set et -->
+    <script>
+        document.getElementById('target_date').valueAsDate = new Date();
+
+        // Sayfa yüklendiğinde grupları çek
+        document.addEventListener('DOMContentLoaded', function () {
+            fetch('/get_user_groups')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('thread_id');
+                    select.innerHTML = '<option value="">Bir Grup Seçin...</option>';
+
+                    if (data.success && data.groups) {
+                        data.groups.forEach(group => {
+                            const option = document.createElement('option');
+                            option.value = group.thread_id;
+                            option.textContent = `${group.thread_title} (${group.participants_count} kişi)`;
+                            select.appendChild(option);
+                        });
+                    } else {
+                        select.innerHTML = '<option value="">Grup bulunamadı</option>';
+                    }
+                })
+                .catch(err => {
+                    console.error('Grup yükleme hatası:', err);
+                    document.getElementById('thread_id').innerHTML = '<option value="">Hata oluştu</option>';
+                });
+        });
+
+        // Üyeleri çek fonksiyonu
+        function fetchParticipants() {
+            const threadId = document.getElementById('thread_id').value;
+            const targetDate = document.getElementById('target_date').value;
+            const btn = document.querySelector('button[onclick="fetchParticipants()"]');
+            const textarea = document.getElementById('group_logs');
+
+            if (!threadId) {
+                alert("Lütfen önce bir grup seçin!");
+                return;
+            }
+
+            if (!targetDate) {
+                alert("Lütfen bir tarih seçin!");
+                return;
+            }
+
+            // Butonu loading durumuna getir
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Taranıyor...';
+            btn.disabled = true;
+            textarea.value = "Grup taranıyor, lütfen bekleyin...\n(Bu işlem mesaj sayısına ve tarihe göre biraz zaman alabilir)";
+
+            fetch('/get_group_participants', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    thread_id: threadId,
+                    target_date: targetDate
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        if (data.count > 0) {
+                            textarea.value = data.text_content;
+                            btn.innerHTML = `<i class="fas fa-check"></i> ${data.count} Kişi`;
+                        } else {
+                            textarea.value = "";
+                            alert("Seçilen tarihte bu grupta link paylaşımı bulunamadı.");
+                            btn.innerHTML = originalText;
+                        }
+                    } else {
+                        textarea.value = "";
+                        alert("Hata: " + (data.error || "Bilinmeyen hata"));
+                        btn.innerHTML = originalText;
+                    }
+                })
+                .catch(err => {
+                    textarea.value = "";
+                    console.error(err);
+                    alert("Bir hata oluştu.");
+                    btn.innerHTML = originalText;
+                })
+                .finally(() => {
+                    setTimeout(() => {
+                        if (!btn.innerHTML.includes('Kişi')) {
+                            btn.disabled = false;
+                            btn.innerHTML = originalText;
+                        } else {
+                            btn.disabled = false;
+                        }
+                    }, 2000);
+                });
+        }
+    </script>
+
+</body>
+
+</html>

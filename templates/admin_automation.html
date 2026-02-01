@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otomasyon Ayarları | Admin Paneli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #0d0d1f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #4facfe;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        input[type="time"],
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            font-family: inherit;
+            outline: none;
+        }
+
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .switch-container {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .switch-label {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #4facfe;
+        }
+
+        input:focus+.slider {
+            box-shadow: 0 0 1px #4facfe;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            color: #000;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1><i class="fas fa-magic"></i> Günlük Otomasyon Görevleri</h1>
+
+        <form action="/admin/automation" method="POST">
+            <div class="switch-container">
+                <div class="switch-label">Otomasyon Durumu</div>
+                <label class="switch">
+                    <input type="checkbox" name="is_active" {% if config.get('is_active') %}checked{% endif %}>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+
+            <div class="form-group">
+                <label><i class="far fa-clock"></i> Çalışma Saatleri (GMT+3)</label>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <div>
+
+                        <small>1. Kontrol</small>
+                        <input type="time" name="time_1" value="{{ config.get('time_1', '00:00') }}">
+                    </div>
+                    <div>
+                        <small>2. Kontrol</small>
+                        <input type="time" name="time_2" value="{{ config.get('time_2', '09:00') }}">
+                    </div>
+                    <div>
+                        <small>3. Kontrol</small>
+                        <input type="time" name="time_3" value="{{ config.get('time_3', '13:00') }}">
+                    </div>
+                    <div>
+                        <small>4. Kontrol (Son)</small>
+                        <input type="time" name="time_4" value="{{ config.get('time_4', '16:00') }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-users"></i> Gruba Atılacak Uyarı Mesajı</label>
+                <textarea name="group_warning_msg"
+                    placeholder="[@everyone] Eksik listesi...">{{ config.get('group_warning_msg', '') }}</textarea>
+                <small style="display:block; margin-top:5px; color:rgba(255,255,255,0.5);">Eksik listesinin hemen altına
+                    bu mesaj atılır.</small>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-paper-plane"></i> Kişilere Atılacak DM Metni</label>
+                <textarea name="dm_template"
+                    placeholder="... grubunda eksiğin var...">{{ config.get('dm_template', '') }}</textarea>
+                <small style="display:block; margin-top:5px; color:rgba(255,255,255,0.5);">Kullanılabilir değişken:
+                    {group_name}</small>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-user-shield"></i> Rapor Alıcı Adminler</label>
+                <textarea name="report_admins" placeholder="emademirbg&#10;admin2&#10;admin3"
+                    style="height: 80px;">{{ config.get('report_admins', [])|join('\n') }}</textarea>
+                <small style="display:block; margin-top:5px; color:rgba(255,255,255,0.5);">
+                    Her satıra bir kullanıcı adı yazın. @ işareti olmadan.
+                    Bu kişilere her grup kontrolü sonrası DM ile rapor gönderilir.
+                </small>
+            </div>
+
+            <button type="submit" class="btn"><i class="fas fa-save"></i> Ayarları Kaydet</button>
+        </form>
+
+        <a href="/admin" class="back-link"><i class="fas fa-arrow-left"></i> Panele Dön</a>
+    </div>
+</body>
+
+</html>

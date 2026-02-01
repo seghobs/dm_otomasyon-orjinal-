@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analiz Sonucu | Instagram Analiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #0d0d1f 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .post-info {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .post-thumb {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+        }
+
+        .post-details h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .post-details p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .missing-list {
+            background: rgba(255, 59, 48, 0.1);
+            border: 1px solid rgba(255, 59, 48, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .missing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .missing-title {
+            color: #ff3b30;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .user-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-item:before {
+            content: '@';
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .error-box {
+            background: rgba(255, 59, 48, 0.2);
+            color: #ff3b30;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        {% if error %}
+        <div class="error-box">
+            <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+        <div style="text-align: center;">
+            <a href="/otomatik_analiz" class="btn-back">Geri Dön</a>
+        </div>
+        {% else %}
+        <div class="header">
+            <h1>Analiz Tamamlandı</h1>
+            <p>{{ target_date }} Tarihli Gönderi Analizi</p>
+        </div>
+
+        <div class="post-info">
+            <img src="{{ post_info.thumbnail_url }}" alt="Post Thumb" class="post-thumb">
+            <div class="post-details">
+                <h3>{{ post_info.taken_at_date }}</h3>
+
+                <p>{{ post_info.caption[:100] }}{% if post_info.caption|length > 100 %}...{% endif %}</p>
+                <div style="margin-top: 5px; font-size: 13px; color: #f1c40f;">
+                    <i class="fas fa-heart"></i> {{ post_info.like_count }} Beğeni &nbsp;&nbsp;
+                    <i class="fas fa-comment"></i> {{ post_info.comment_count }} Yorum
+                </div>
+                <a href="https://instagram.com/p/{{ post_info.code }}" target="_blank"
+                    style="color: #4facfe; font-size: 12px; text-decoration: none; margin-top: 5px; display: inline-block;">Gönderiyi
+                    Görüntüle <i class="fas fa-external-link-alt"></i></a>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-number">{{ total_expected }}</span>
+                <span class="stat-label">Beklenen</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ total_interacting }}</span>
+                <span class="stat-label">Etkileşim Veren</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" style="color: #ff3b30;">{{ missing_users|length }}</span>
+                <span class="stat-label">Eksik</span>
+            </div>
+        </div>
+
+        {% if missing_users %}
+        <div class="missing-list">
+            <div class="missing-header">
+
+                <span class="missing-title"><i class="fas fa-times-circle"></i> Etkileşim Vermeyenler</span>
+                <div>
+                    <button class="copy-btn" onclick="openWarningModal()"
+                        style="background: rgba(255, 159, 67, 0.2); color: #ff9f43; margin-right: 5px;">
+                        <i class="fas fa-paper-plane"></i> Uyar
+                    </button>
+                    <button class="copy-btn" onclick="copyMissing()"><i class="fas fa-copy"></i> Kopyala</button>
+                </div>
+            </div>
+            <div class="user-list" id="missingList">
+                {% for user in missing_users %}
+                <div class="user-item">{{ user }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div
+            style="background: rgba(39, 174, 96, 0.2); color: #2ecc71; padding: 20px; border-radius: 10px; text-align: center;">
+            <i class="fas fa-check-circle" style="font-size: 24px; margin-bottom: 10px;"></i>
+            <h3>Harika!</h3>
+            <p>Herkes etkileşim vermiş.</p>
+        </div>
+        {% endif %}
+
+
+        <div style="text-align: center; display: flex; justify-content: center; gap: 15px;">
+            <a href="/otomatik_analiz" class="btn-back">Yeni Analiz Yap</a>
+
+            <form action="/otomatik_analiz" method="POST" style="display: inline-block;">
+                <input type="hidden" name="target_date" value="{{ target_date }}">
+                <input type="hidden" name="group_logs" value="{{ group_logs }}">
+                {% if check_likes %} <input type="hidden" name="check_likes" value="1"> {% endif %}
+                {% if check_comments %} <input type="hidden" name="check_comments" value="1"> {% endif %}
+
+                <button type="submit" class="btn-back"
+                    style="background: rgba(79, 172, 254, 0.2); border-color: #4facfe; cursor: pointer;">
+                    <i class="fas fa-sync-alt"></i> Tekrar Kontrol Et
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- MODAL -->
+    <div id="warningModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeWarningModal()">&times;</span>
+            <h2><i class="fas fa-envelope"></i> Uyarı Gönder</h2>
+            <p style="margin-bottom: 15px; font-size: 13px; color: #ccc;">Aşağıdaki mesaj, eksik olan <strong>{{
+                    missing_users|length }}</strong> kişiye tek tek gönderilecektir.</p>
+
+
+            <textarea id="warningMessage"
+                style="width: 100%; height: 120px; margin-bottom: 20px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; padding: 15px; font-family: inherit; font-size: 14px; resize: vertical; outline: none;"
+                placeholder="Mesajınızı buraya yazın..."></textarea>
+
+            <div id="sendingStatus"
+                style="display: none; margin-bottom: 15px; font-size: 13px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                <!-- Durum mesajları buraya -->
+            </div>
+
+            <button class="btn" onclick="sendWarningMessages()"
+                style="width: 100%; padding: 15px; background: linear-gradient(90deg, #ff9f43, #ff6b6b); border: none; border-radius: 10px; color: white; font-weight: 600; font-size: 16px; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);">
+                <i class="fas fa-paper-plane"></i> Herkese Gönder
+            </button>
+        </div>
+    </div>
+
+    <style>
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+
+        .modal-content {
+            background: rgba(30, 30, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            color: #fff;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+
+    <script>
+        function copyMissing() {
+            const users = [{% for user in missing_users %} '@{{ user }}', {% endfor %}];
+        const text = users.join('\n');
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector('.copy-btn'); // Note: This might target the wrong btn if multiple exist with same class, but structure ensures order. Better to check which one triggered. But here logic is simple.
+            // Actually let's target the NEW Kopyala button specifically if needed. But let's leave it simple as logic remains same.
+            alert("Kullanıcı listesi kopyalandı!");
+        });
+        }
+
+        // Modal Logic
+        var modal = document.getElementById("warningModal");
+
+        function openWarningModal() {
+            modal.style.display = "block";
+        }
+
+        function closeWarningModal() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function (event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        function sendWarningMessages() {
+            var msg = document.getElementById("warningMessage").value;
+            if (!msg) {
+                alert("Lütfen bir mesaj yazın!");
+                return;
+            }
+
+            var statusDiv = document.getElementById("sendingStatus");
+            var btn = document.querySelector("#warningModal .btn");
+
+            // Kullanıcı listesini al
+            var users = [{% for user in missing_users %} '{{ user }}', {% endfor %}];
+
+        if (users.length === 0) {
+            alert("Gönderilecek kimse yok.");
+            return;
+        }
+
+        if (!confirm(users.length + " kişiye mesaj gönderilecek. Emin misiniz?")) return;
+
+        // UI Güncelle
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gönderiliyor...';
+        statusDiv.style.display = "block";
+        statusDiv.innerHTML = "İşlem başladı, lütfen bekleyin... (Bu işlem biraz sürebilir)";
+        statusDiv.style.color = "#4facfe";
+
+        fetch('/send_warning_messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                usernames: users,
+                message: msg
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    statusDiv.innerHTML = `Tamamlandı! ${data.sent}/${data.total} mesaj başarıyla gönderildi.`;
+                    statusDiv.style.color = "#2ecc71";
+                    setTimeout(() => {
+                        closeWarningModal();
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Herkese Gönder';
+                    }, 3000);
+                } else {
+                    statusDiv.innerHTML = "Hata oluştu: " + data.error;
+                    statusDiv.style.color = "#ff3b30";
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Herkese Gönder';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                statusDiv.innerHTML = "Bir hata oluştu.";
+                statusDiv.style.color = "#ff3b30";
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Herkese Gönder';
+            });
+        }
+    </script>
+</body>
+
+</html>

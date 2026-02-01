@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonuçlar - Beğeni Analizi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #0d0d1f 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 80px auto 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #fff;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Error Styles */
+        .error-box {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .error-box i {
+            font-size: 48px;
+            color: rgba(231, 76, 60, 0.8);
+            margin-bottom: 15px;
+        }
+        
+        .error-box p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            margin: 0;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .stat-card .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Results Container */
+        .results-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .results-header h2 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .copy-btn {
+            background: rgba(52, 152, 219, 0.2);
+            border: 1px solid rgba(52, 152, 219, 0.4);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(52, 152, 219, 0.3);
+            border-color: rgba(52, 152, 219, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .copy-btn.copied {
+            background: rgba(39, 174, 96, 0.3);
+            border-color: rgba(39, 174, 96, 0.5);
+        }
+        
+        .user-list {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .user-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .user-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .user-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+        }
+        
+        .user-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .user-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .user-item i {
+            color: rgba(240, 147, 251, 0.8);
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .user-item span {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .empty-state i {
+            font-size: 64px;
+            color: rgba(39, 174, 96, 0.6);
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: rgba(120, 119, 198, 0.2);
+            color: #fff;
+            border: 1px solid rgba(120, 119, 198, 0.4);
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: rgba(120, 119, 198, 0.3);
+            border-color: rgba(120, 119, 198, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin-top: 100px;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .copy-btn {
+                width: 100%;
+            }
+            
+            .back-btn {
+                position: static;
+                display: inline-block;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="/begeni_analiz" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Yeni Analiz
+    </a>
+    
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-heart"></i> Beğeni Analizi Sonuçları</h1>
+        </div>
+        
+        {% if error %}
+        <div class="error-box">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>{{ error }}</p>
+        </div>
+        <div class="action-buttons">
+            <a href="/begeni_analiz" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Tekrar Dene
+            </a>
+            <a href="/" class="btn">
+                <i class="fas fa-home"></i> Ana Sayfa
+            </a>
+        </div>
+        {% else %}
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-users"></i></div>
+                <div class="number">{{ group_total }}</div>
+                <div class="label">Grup Üyesi</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-heart"></i></div>
+                <div class="number">{{ liked_count }}</div>
+                <div class="label">Beğenen</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-heart-broken"></i></div>
+                <div class="number">{{ not_liked|length }}</div>
+                <div class="label">Beğenmeyen</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon"><i class="fas fa-thumbs-up"></i></div>
+                <div class="number">{{ total_likes }}</div>
+                <div class="label">Toplam Beğeni</div>
+            </div>
+        </div>
+        
+        <div class="results-container">
+            {% if not_liked %}
+            <div class="results-header">
+                <h2><i class="fas fa-heart-broken"></i> Beğenmeyenler ({{ not_liked|length }})</h2>
+                <button class="copy-btn" onclick="copyToClipboard()">
+                    <i class="fas fa-copy"></i> Kopyala
+                </button>
+            </div>
+            
+            <div class="user-list" id="userList">
+                {% for user in not_liked %}
+                <div class="user-item">
+                    <i class="fas fa-user"></i>
+                    <span>@{{ user }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <h3>Harika! 🎉</h3>
+                <p>Grup üyelerinizin hepsi gönderiyi beğenmiş!</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="action-buttons">
+            <a href="/begeni_analiz" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Yeni Analiz
+            </a>
+            <a href="/" class="btn">
+                <i class="fas fa-home"></i> Ana Sayfa
+            </a>
+        </div>
+        
+        {% endif %}
+    </div>
+    
+    <script>
+        function copyToClipboard() {
+            const userList = document.querySelectorAll('.user-item span');
+            let text = '';
+            userList.forEach(user => {
+                text += user.textContent + '\n';
+            });
+            
+            // Samsung uyumlu kopyalama (fallback mekanizması)
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                // Modern API (Poco X3 Pro gibi telefonlar)
+                navigator.clipboard.writeText(text).then(() => {
+                    const btn = document.querySelector('.copy-btn');
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Kopyalandı!';
+                    btn.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('copied');
+                    }, 2000);
+                }).catch(err => {
+                    console.log('Modern API başarısız, eski metod deneniyor...', err);
+                    // Eski metod ile tekrar dene (Samsung A25 için)
+                    fallbackCopyTextToClipboard(text);
+                });
+            } else {
+                // Eski metod (Samsung Internet Browser için)
+                fallbackCopyTextToClipboard(text);
+            }
+        }
+
+        // Samsung ve eski tarayıcılar için fallback fonksiyonu
+        function fallbackCopyTextToClipboard(text) {
+            var textArea = document.createElement('textarea');
+            textArea.value = text;
+            
+            // Ekrandan gizle
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.width = '2em';
+            textArea.style.height = '2em';
+            textArea.style.padding = '0';
+            textArea.style.border = 'none';
+            textArea.style.outline = 'none';
+            textArea.style.boxShadow = 'none';
+            textArea.style.background = 'transparent';
+            textArea.style.opacity = '0';
+            
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                var successful = document.execCommand('copy');
+                
+                if (successful) {
+                    const btn = document.querySelector('.copy-btn');
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Kopyalandı!';
+                    btn.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('copied');
+                    }, 2000);
+                } else {
+                    alert('✗ Kopyalama başarısız! Tarayıcınız desteklemiyor.');
+                }
+            } catch (err) {
+                console.error('Fallback kopyalama başarısız:', err);
+                alert('✗ Kopyalama başarısız: ' + err.message);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🖥️ Otomasyon Monitör - Canlı Takip</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a25;
+            --bg-card-hover: #22222f;
+            --border-color: #2a2a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+            --accent-green: #00ff88;
+            --accent-green-dim: rgba(0, 255, 136, 0.15);
+            --accent-blue: #00aaff;
+            --accent-blue-dim: rgba(0, 170, 255, 0.15);
+            --accent-orange: #ff8800;
+            --accent-orange-dim: rgba(255, 136, 0, 0.15);
+            --accent-red: #ff4466;
+            --accent-red-dim: rgba(255, 68, 102, 0.15);
+            --accent-purple: #aa66ff;
+            --accent-purple-dim: rgba(170, 102, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-left h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: var(--accent-green-dim);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .status-badge.inactive {
+            background: var(--accent-red-dim);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        .status-badge.running {
+            background: var(--accent-orange-dim);
+            color: var(--accent-orange);
+            border: 1px solid var(--accent-orange);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulseDot 1.5s infinite;
+        }
+
+        @keyframes pulseDot {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.3);
+                opacity: 0.5;
+            }
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-green), #00cc70);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .btn-danger {
+            background: var(--accent-red-dim);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .card-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-blue);
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Log Console */
+        .log-console {
+            background: #0d0d12;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .log-console::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .log-console::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .log-console::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .log-entry {
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            gap: 1rem;
+            transition: background 0.15s ease;
+        }
+
+        .log-entry:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .log-type {
+            padding: 0.1rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .log-type.info {
+            background: var(--accent-blue-dim);
+            color: var(--accent-blue);
+        }
+
+        .log-type.success {
+            background: var(--accent-green-dim);
+            color: var(--accent-green);
+        }
+
+        .log-type.warning {
+            background: var(--accent-orange-dim);
+            color: var(--accent-orange);
+        }
+
+        .log-type.error {
+            background: var(--accent-red-dim);
+            color: var(--accent-red);
+        }
+
+        .log-type.dm {
+            background: var(--accent-purple-dim);
+            color: var(--accent-purple);
+        }
+
+        .log-message {
+            color: var(--text-secondary);
+            word-break: break-word;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 3px solid var(--accent-blue);
+            z-index: 1;
+        }
+
+        .timeline-dot.completed {
+            border-color: var(--accent-green);
+            background: var(--accent-green);
+        }
+
+        .timeline-dot.active {
+            border-color: var(--accent-orange);
+            animation: pulseDot 1.5s infinite;
+        }
+
+        .timeline-dot.pending {
+            border-color: var(--text-muted);
+        }
+
+        .timeline-content h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-content p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .timeline-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Next Check Timer */
+        .next-check {
+            background: linear-gradient(135deg, var(--accent-purple-dim), var(--accent-blue-dim));
+            border: 1px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .next-check-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .next-check-time {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .next-check-countdown {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Current Task */
+        .current-task {
+            background: linear-gradient(135deg, var(--accent-orange-dim), rgba(255, 136, 0, 0.05));
+            border: 1px solid var(--accent-orange);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .current-task.idle {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .current-task-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .current-task-header h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .current-task-detail {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-orange), var(--accent-green));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Sidebar Sections */
+        .sidebar-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Token Status */
+        .token-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .token-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .token-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .token-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .token-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .token-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .token-status.online {
+            background: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+        }
+
+        .token-status.offline {
+            background: var(--accent-red);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Auto-scroll toggle */
+        .auto-scroll-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked+.toggle-slider {
+            background: var(--accent-green-dim);
+            border-color: var(--accent-green);
+        }
+
+        input:checked+.toggle-slider:before {
+            transform: translateX(20px);
+            background: var(--accent-green);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <h1>🖥️ Otomasyon Monitör</h1>
+            <div id="mainStatus" class="status-badge inactive">
+                <span class="pulse-dot"></span>
+                <span id="statusText">Bekleniyor</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <button id="testRunBtn" class="btn btn-secondary" onclick="runManualTest()"
+                style="background: var(--accent-orange-dim); border-color: var(--accent-orange); color: var(--accent-orange);">🧪
+                Manuel Test</button>
+            <button id="clearLogsBtn" class="btn btn-secondary" onclick="clearLogs()"
+                style="background: var(--accent-red-dim); border-color: var(--accent-red); color: var(--accent-red);">🧹
+                Logları Temizle</button>
+            <a href="/admin/automation" class="btn btn-secondary">⚙️ Ayarlar</a>
+            <a href="/admin" class="btn btn-secondary">← Admin Panel</a>
+            <button id="refreshBtn" class="btn btn-primary" onclick="refreshData()">🔄 Yenile</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value" id="todayChecks">0</div>
+                    <div class="stat-label">Bugünkü Kontroller</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="totalMissing">0</div>
+                    <div class="stat-label">Eksik Tespit Edilen</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✉️</div>
+                    <div class="stat-value" id="dmSent">0</div>
+                    <div class="stat-label">Gönderilen DM</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔑</div>
+                    <div class="stat-value" id="activeTokens">0</div>
+                    <div class="stat-label">Aktif Token</div>
+                </div>
+            </div>
+
+            <!-- Live Logs -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Canlı Log Akışı</h2>
+                    <div class="auto-scroll-toggle">
+                        <span>Otomatik Kaydır</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="autoScroll" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="log-console" id="logConsole">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>Henüz log kaydı yok</p>
+                        <p style="font-size: 0.8rem; margin-top: 0.5rem;">Otomasyon çalışmaya başladığında loglar burada
+                            görünecek</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Next Check Timer -->
+            <div class="next-check">
+                <div class="next-check-label">Sonraki Kontrol</div>
+                <div class="next-check-time" id="nextCheckTime">--:--</div>
+                <div class="next-check-countdown" id="countdown">-</div>
+            </div>
+
+            <!-- Current Task -->
+            <div class="current-task idle" id="currentTask">
+                <div class="current-task-header">
+                    <span>⏸️</span>
+                    <h3 id="taskTitle">Boşta</h3>
+                </div>
+                <div class="current-task-detail" id="taskDetail">
+                    Şu anda aktif görev yok
+                </div>
+                <div class="progress-bar" id="progressBar" style="display: none;">
+                    <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Check Schedule -->
+            <div class="sidebar-section">
+                <div class="section-title">📅 Kontrol Zamanları</div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="timeline" id="scheduleTimeline">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Token Status -->
+            <div class="sidebar-section">
+                <div class="section-title">🔑 Token Durumu</div>
+                <div class="token-list" id="tokenList">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Config
+        let autoScroll = true;
+        let lastLogCount = 0;
+        let refreshInterval = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('autoScroll').addEventListener('change', function () {
+                autoScroll = this.checked;
+            });
+
+            // Initial load
+            refreshData();
+
+            // Auto refresh every 3 seconds
+            refreshInterval = setInterval(refreshData, 3000);
+
+            // Update countdown every second
+            setInterval(updateCountdown, 1000);
+        });
+
+        // Refresh all data
+        async function refreshData() {
+            try {
+                const response = await fetch('/admin/monitor/data');
+                const data = await response.json();
+
+                if (data.success) {
+                    updateStatus(data);
+                    updateStats(data.stats);
+                    updateLogs(data.logs);
+                    updateSchedule(data.schedule);
+                    updateTokens(data.tokens);
+                    updateCurrentTask(data.current_task);
+                }
+            } catch (error) {
+                console.error('Veri yükleme hatası:', error);
+            }
+        }
+
+        // Update main status
+        function updateStatus(data) {
+            const statusBadge = document.getElementById('mainStatus');
+            const statusText = document.getElementById('statusText');
+
+            if (data.is_running) {
+                statusBadge.className = 'status-badge running';
+                statusText.textContent = 'Çalışıyor';
+            } else if (data.is_active) {
+                statusBadge.className = 'status-badge active';
+                statusText.textContent = 'Aktif - Bekleniyor';
+            } else {
+                statusBadge.className = 'status-badge inactive';
+                statusText.textContent = 'Pasif';
+            }
+
+            // Update next check time
+            document.getElementById('nextCheckTime').textContent = data.next_check || '--:--';
+        }
+
+        // Update stats
+        function updateStats(stats) {
+            if (!stats) return;
+            document.getElementById('todayChecks').textContent = stats.today_checks || 0;
+            document.getElementById('totalMissing').textContent = stats.total_missing || 0;
+            document.getElementById('dmSent').textContent = stats.dm_sent || 0;
+            document.getElementById('activeTokens').textContent = stats.active_tokens || 0;
+        }
+
+        // Update logs
+        function updateLogs(logs) {
+            if (!logs || logs.length === 0) return;
+
+            const console_el = document.getElementById('logConsole');
+
+            // Clear empty state
+            if (console_el.querySelector('.empty-state')) {
+                console_el.innerHTML = '';
+            }
+
+            // Only add new logs
+            if (logs.length > lastLogCount) {
+                const newLogs = logs.slice(lastLogCount);
+
+                newLogs.forEach(log => {
+                    const entry = document.createElement('div');
+                    entry.className = 'log-entry';
+                    entry.innerHTML = `
+                        <span class="log-time">${log.time}</span>
+                        <span class="log-type ${log.type}">${log.type_label}</span>
+                        <span class="log-message">${log.message}</span>
+                    `;
+                    console_el.appendChild(entry);
+                });
+
+                lastLogCount = logs.length;
+
+                // Auto scroll
+                if (autoScroll) {
+                    console_el.scrollTop = console_el.scrollHeight;
+                }
+            }
+        }
+
+        // Update schedule timeline
+        function updateSchedule(schedule) {
+            if (!schedule) return;
+
+            const timeline = document.getElementById('scheduleTimeline');
+            timeline.innerHTML = schedule.map(item => `
+                <div class="timeline-item">
+                    <div class="timeline-dot ${item.status}"></div>
+                    <div class="timeline-content">
+                        <h4>${item.time}</h4>
+                        <p>${item.label}</p>
+                        ${item.completed_at ? `<div class="timeline-time">✓ ${item.completed_at}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update tokens
+        function updateTokens(tokens) {
+            if (!tokens) return;
+
+            const tokenList = document.getElementById('tokenList');
+            tokenList.innerHTML = tokens.map(token => `
+                <div class="token-item">
+                    <div class="token-info">
+                        <div class="token-avatar">${token.username.charAt(0).toUpperCase()}</div>
+                        <span class="token-name">@${token.username}</span>
+                    </div>
+                    <div class="token-status ${token.is_active ? 'online' : 'offline'}"></div>
+                </div>
+            `).join('');
+        }
+
+        // Update current task
+        function updateCurrentTask(task) {
+            const taskElement = document.getElementById('currentTask');
+            const taskTitle = document.getElementById('taskTitle');
+            const taskDetail = document.getElementById('taskDetail');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+
+            if (task && task.active) {
+                taskElement.classList.remove('idle');
+                taskTitle.textContent = task.title;
+                taskDetail.textContent = task.detail;
+
+                if (task.progress !== undefined) {
+                    progressBar.style.display = 'block';
+                    progressFill.style.width = task.progress + '%';
+                } else {
+                    progressBar.style.display = 'none';
+                }
+            } else {
+                taskElement.classList.add('idle');
+                taskTitle.textContent = 'Boşta';
+                taskDetail.textContent = 'Şu anda aktif görev yok';
+                progressBar.style.display = 'none';
+            }
+        }
+
+        // Update countdown
+        function updateCountdown() {
+            const nextCheckTime = document.getElementById('nextCheckTime').textContent;
+            if (nextCheckTime === '--:--') {
+                document.getElementById('countdown').textContent = '-';
+                return;
+            }
+
+            const now = new Date();
+            const [hours, minutes] = nextCheckTime.split(':').map(Number);
+
+            let target = new Date();
+            target.setHours(hours, minutes, 0, 0);
+
+            // If target is in past, add a day
+            if (target <= now) {
+                target.setDate(target.getDate() + 1);
+            }
+
+            const diff = target - now;
+            const h = Math.floor(diff / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('countdown').textContent =
+                `${h}s ${m}dk ${s}sn kaldı`;
+        }
+
+        // Manuel test çalıştır
+        async function runManualTest() {
+            if (!confirm('Manuel test çalıştırılsın mı? Bu işlem gerçek API çağrıları yapacaktır.')) {
+                return;
+            }
+
+            const btn = document.getElementById('testRunBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Başlatılıyor...';
+
+            try {
+                const response = await fetch('/admin/monitor/test_run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    btn.innerHTML = '✓ Başlatıldı';
+                    btn.style.background = 'var(--accent-green-dim)';
+                    btn.style.borderColor = 'var(--accent-green)';
+                    btn.style.color = 'var(--accent-green)';
+
+                    // 3 saniye sonra butonu geri yükle
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = '🧪 Manuel Test';
+                        btn.style.background = 'var(--accent-orange-dim)';
+                        btn.style.borderColor = 'var(--accent-orange)';
+                        btn.style.color = 'var(--accent-orange)';
+                    }, 3000);
+                } else {
+                    alert('Hata: ' + data.error);
+                    btn.disabled = false;
+                    btn.innerHTML = '🧪 Manuel Test';
+                }
+            } catch (error) {
+                alert('Bağlantı hatası: ' + error.message);
+                btn.disabled = false;
+                btn.innerHTML = '🧪 Manuel Test';
+            }
+        }
+
+        // Logları temizle
+        async function clearLogs() {
+            if (!confirm('Tüm loglar temizlensin mi?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/admin/monitor/clear_logs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    lastLogCount = 0;
+                    document.getElementById('logConsole').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📭</div>
+                            <p>Loglar temizlendi</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                alert('Bağlantı hatası: ' + error.message);
+            }
+        }
+    </script>
+</body>
+
+</html>

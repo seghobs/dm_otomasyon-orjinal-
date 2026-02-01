@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Analiz Platformu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #0d0d1f 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .modules-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .module-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+        }
+
+        .module-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .module-card .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-card.begeni .icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-card.dm .icon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .module-card h2 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .module-card p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .module-card .btn {
+            background: linear-gradient(135deg, rgba(120, 119, 198, 0.2) 0%, rgba(120, 119, 198, 0.3) 100%);
+            color: #fff;
+            border: 1px solid rgba(120, 119, 198, 0.4);
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .module-card:hover .btn {
+            background: linear-gradient(135deg, rgba(120, 119, 198, 0.3) 0%, rgba(120, 119, 198, 0.5) 100%);
+            border-color: rgba(120, 119, 198, 0.6);
+            transform: scale(1.05);
+        }
+
+        .admin-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .admin-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .token-link {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(39, 174, 96, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(39, 174, 96, 0.4);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .token-link:hover {
+            background: rgba(39, 174, 96, 0.3);
+            border-color: rgba(39, 174, 96, 0.6);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .modules-container {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-link,
+            .token-link {
+                position: static;
+                display: block;
+                width: 100%;
+                max-width: 300px;
+                margin: 10px auto;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="/admin" class="admin-link">
+        <i class="fas fa-cog"></i> Admin Panel
+    </a>
+
+    <a href="/token_al" class="token-link">
+        <i class="fas fa-key"></i> Token Al
+    </a>
+
+    <div class="header">
+        <h1><i class="fab fa-instagram"></i> Instagram Analiz Platformu</h1>
+        <p>Çoklu Token Destekli • Otomatik Failover • Kesintisiz Analiz</p>
+    </div>
+
+    <div class="modules-container">
+        <a href="/yorum_analiz" class="module-card">
+            <div class="icon">
+                <i class="fas fa-comments"></i>
+            </div>
+            <h2>Yorum Analizi</h2>
+            <p>Instagram postlarındaki yorumları analiz eder ve grup üyelerinden hangilerinin yorum yapmadığını bulur.
+            </p>
+            <span class="btn">Başlat <i class="fas fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/begeni_analiz" class="module-card begeni">
+            <div class="icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h2>Beğeni Analizi</h2>
+            <p>Instagram post ve reels beğenilerini analiz eder ve grup üyelerinden hangilerinin beğenmediğini bulur.
+            </p>
+            <span class="btn">Başlat <i class="fas fa-arrow-right"></i></span>
+        </a>
+
+
+        <a href="/otomatik_analiz" class="module-card dm">
+            <div class="icon">
+                <i class="fas fa-magic"></i>
+            </div>
+            <h2>Otomatik Tarih Analizi</h2>
+            <p>Seçilen tarihteki gönderiniz ile grup üyelerini karşılaştırarak otomatik eksik tespiti yapar.</p>
+            <span class="btn">Başlat <i class="fas fa-arrow-right"></i></span>
+        </a>
+
+    </div>
+</body>
+
+</html>

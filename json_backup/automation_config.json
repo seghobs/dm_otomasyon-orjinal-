@@ -1,0 +1,16 @@
+{
+  "is_active": true,
+  "run_time": "10:00",
+  "dm_template": "{group_name} grubunda eksiğin var, tamamlaman gerekiyor.",
+  "group_warning_msg": "@everyone Eksik listesindeki tüm arkadaşlarımıza DM'den yazdık. 16:00'a kadar dönüş yapılmaz ise gruptan çıkarmak durumunda kalacağız.",
+  "last_message_map": {
+    "340282366841710301281160514595477770576": "32649905969353145588378923167645696"
+  },
+  "time_1": "00:00",
+  "time_2": "09:00",
+  "time_3": "13:00",
+  "time_4": "16:00",
+  "report_admins": [
+    "emademirbg"
+  ]
+}

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Admin Panel - Çoklu Token Yönetimi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #0d0d1f 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: rgba(231, 76, 60, 0.2);
+            color: #fff;
+            border: 1px solid rgba(231, 76, 60, 0.4);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(231, 76, 60, 0.3);
+            border-color: rgba(231, 76, 60, 0.6);
+        }
+
+        .add-token-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .add-token-section h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(120, 119, 198, 0.5);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: rgba(120, 119, 198, 0.2);
+            color: #fff;
+            border: 1px solid rgba(120, 119, 198, 0.4);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            background: rgba(120, 119, 198, 0.3);
+            border-color: rgba(120, 119, 198, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: rgba(231, 76, 60, 0.2);
+            border-color: rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-danger:hover {
+            background: rgba(231, 76, 60, 0.3);
+            border-color: rgba(231, 76, 60, 0.6);
+        }
+
+        .btn-success {
+            background: rgba(39, 174, 96, 0.2);
+            border-color: rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-success:hover {
+            background: rgba(39, 174, 96, 0.3);
+            border-color: rgba(39, 174, 96, 0.6);
+        }
+
+        .btn-warning {
+            background: rgba(243, 156, 18, 0.2);
+            border-color: rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-warning:hover {
+            background: rgba(243, 156, 18, 0.3);
+            border-color: rgba(243, 156, 18, 0.6);
+        }
+
+        .tokens-list {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tokens-list h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .token-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .token-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .token-card.inactive {
+            opacity: 0.5;
+        }
+
+        .token-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .token-username {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .token-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .token-status.active {
+            background: rgba(39, 174, 96, 0.2);
+            color: #2ecc71;
+            border: 1px solid rgba(39, 174, 96, 0.4);
+        }
+
+        .token-status.inactive {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.4);
+        }
+
+        .token-info {
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+        }
+
+        .token-info strong {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .token-value {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            margin: 5px 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .token-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            color: #2ecc71;
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .alert-info {
+            background: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .loading i {
+            font-size: 32px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Modal Stilleri */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: rgba(30, 30, 46, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #fff;
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .modal-close {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid rgba(231, 76, 60, 0.4);
+            color: #e74c3c;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(231, 76, 60, 0.3);
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Token Yönetim Paneli</h1>
+
+            <div>
+                <a href="/admin/monitor" class="logout-btn"
+                    style="background: rgba(0, 255, 136, 0.2); border-color: rgba(0, 255, 136, 0.4); margin-right: 10px; color: #00ff88; text-decoration: none;">
+                    <i class="fas fa-desktop"></i> Canlı Takip
+                </a>
+                <a href="/admin/automation" class="logout-btn"
+                    style="background: rgba(155, 89, 182, 0.2); border-color: rgba(155, 89, 182, 0.4); margin-right: 10px; color: #9b59b6; text-decoration: none;">
+                    <i class="fas fa-magic"></i> Otomasyon
+                </a>
+                <a href="/admin/muaf" class="logout-btn"
+                    style="background: rgba(52, 152, 219, 0.2); border-color: rgba(52, 152, 219, 0.4); margin-right: 10px; color: #3498db; text-decoration: none;">
+                    <i class="fas fa-user-shield"></i> Muaf Yönetimi
+                </a>
+                <a href="/admin/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Çıkış Yap</a>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="add-token-section">
+            <h2><i class="fas fa-plus-circle"></i> Yeni Token Ekle</h2>
+            <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin-bottom: 15px;">
+                <i class="fas fa-info-circle"></i> Token girildiğinde hangi hesaba ait olduğu otomatik algılanacaktır.
+            </p>
+            <form id="addTokenForm">
+                <div class="form-group">
+                    <label for="token"><i class="fas fa-key"></i> Token (Bearer Token)</label>
+                    <textarea id="token" name="token" required placeholder="Bearer IGT:2:..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="android_id"><i class="fas fa-mobile-alt"></i> Android ID</label>
+                    <input type="text" id="android_id" name="android_id" required placeholder="3724108ca33e7977">
+                </div>
+
+                <div class="form-group">
+                    <label for="user_agent"><i class="fas fa-browser"></i> User Agent</label>
+                    <textarea id="user_agent" name="user_agent" required
+                        placeholder="Instagram 321.0.0.34.111..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Şifre (Opsiyonel)</label>
+                    <input type="password" id="password" name="password" placeholder="Şifrenizi girin (opsiyonel)">
+                    <small style="color: rgba(255, 255, 255, 0.5); font-size: 12px; display: block; margin-top: 5px;">
+                        <i class="fas fa-info-circle"></i> Şifre kaydederseniz 'Tekrar Giriş Yap' butonu ile otomatik
+                        token yenileyebilirsiniz.<br>
+                        <i class="fas fa-lightbulb"></i> <strong>Not:</strong> /token_al sayfasından giriş yaparsanız
+                        şifre otomatik kaydedilir.
+                    </small>
+                </div>
+
+                <button type="submit" class="btn"><i class="fas fa-save"></i> Token Ekle</button>
+            </form>
+        </div>
+
+        <div class="tokens-list">
+            <h2><i class="fas fa-list"></i> Token Listesi</h2>
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Yükleniyor...</p>
+            </div>
+            <div id="tokensList"></div>
+        </div>
+    </div>
+
+    <!-- Düzenleme Modalı -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Token Düzenle</h2>
+                <button class="modal-close" onclick="closeEditModal()">×</button>
+            </div>
+
+            <form id="editTokenForm">
+                <input type="hidden" id="edit_username">
+
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Kullanıcı Adı</label>
+                    <input type="text" id="edit_username_display" disabled style="opacity: 0.6;">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_token"><i class="fas fa-key"></i> Token (Bearer Token)</label>
+                    <textarea id="edit_token" name="token" required placeholder="Bearer IGT:2:..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_android_id"><i class="fas fa-mobile-alt"></i> Android ID</label>
+                    <input type="text" id="edit_android_id" name="android_id" required placeholder="3724108ca33e7977">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_user_agent"><i class="fas fa-browser"></i> User Agent</label>
+                    <textarea id="edit_user_agent" name="user_agent" required
+                        placeholder="Instagram 321.0.0.34.111..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn"><i class="fas fa-save"></i> Kaydet</button>
+                    <button type="button" class="btn btn-danger" onclick="closeEditModal()"><i class="fas fa-times"></i>
+                        İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+
+            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle';
+            alert.innerHTML = `<i class="fas fa-${icon}"></i><span>${message}</span>`;
+
+            alertContainer.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        async function loadTokens() {
+            const loading = document.getElementById('loading');
+            const tokensList = document.getElementById('tokensList');
+
+            loading.classList.add('show');
+            tokensList.innerHTML = '';
+
+            try {
+                const response = await fetch('/admin/get_tokens');
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.message || 'Token yüklenemedi');
+                }
+
+                loading.classList.remove('show');
+
+                const tokens = data.accounts || data.tokens || [];
+
+                if (tokens.length === 0) {
+                    tokensList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>Henüz eklenmiş token yok.<br>Yukarıdaki formu kullanarak token ekleyin.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                tokens.forEach((token, index) => {
+                    const tokenCard = createTokenCard(token, index);
+                    tokensList.appendChild(tokenCard);
+                });
+
+            } catch (error) {
+                loading.classList.remove('show');
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function createTokenCard(token, index) {
+            const card = document.createElement('div');
+            card.className = `token-card ${token.is_active ? '' : 'inactive'}`;
+
+            const statusText = token.is_active ? 'Aktif' : 'Pasif';
+            const statusClass = token.is_active ? 'active' : 'inactive';
+
+            const fullNameDisplay = token.full_name ? `<div style="color: rgba(255, 255, 255, 0.6); font-size: 14px; margin-top: 5px;">${token.full_name}</div>` : '';
+
+            // Logout reason varsa göster
+            const logoutReasonDisplay = token.logout_reason ? `
+                <div style="background: rgba(231, 76, 60, 0.15); border: 1px solid rgba(231, 76, 60, 0.3); border-radius: 8px; padding: 12px; margin: 10px 0;">
+                    <div style="color: #e74c3c; font-weight: 600; font-size: 13px; margin-bottom: 5px;">
+                        <i class="fas fa-exclamation-circle"></i> Çıkış Yapıldı
+                    </div>
+                    <div style="color: rgba(255, 255, 255, 0.8); font-size: 12px;">
+                        ${token.logout_reason}
+                    </div>
+                    ${token.logout_time ? `<div style="color: rgba(255, 255, 255, 0.5); font-size: 11px; margin-top: 5px;">
+                        ${new Date(token.logout_time).toLocaleString('tr-TR')}
+                    </div>` : ''}
+                </div>
+            ` : '';
+
+            card.innerHTML = `
+                <div class="token-header">
+                    <div>
+                        <span class="token-username"><i class="fab fa-instagram"></i> @${token.username}</span>
+                        ${fullNameDisplay}
+                    </div>
+                    <span class="token-status ${statusClass}">${statusText}</span>
+                </div>
+                
+                ${logoutReasonDisplay}
+                
+                <div class="token-info">
+                    <strong>Token:</strong>
+                    <div class="token-value">${token.token.substring(0, 60)}...</div>
+                </div>
+                
+                <div class="token-info">
+                    <strong>Android ID:</strong> <span class="token-value" style="display: inline-block;">${token.android_id_yeni}</span>
+                </div>
+                
+                <div class="token-info">
+                    <strong>Eklenme Tarihi:</strong> ${token.added_at ? new Date(token.added_at).toLocaleString('tr-TR') : 'Bilinmiyor'}
+                </div>
+                
+                <div class="token-actions">
+                    <button class="btn" onclick="editToken('${token.username}')">
+                        <i class="fas fa-edit"></i> Düzenle
+                    </button>
+                    ${token.password ? `
+                        <button class="btn" style="background: rgba(52, 152, 219, 0.2); border-color: rgba(52, 152, 219, 0.4);" onclick="reloginToken('${token.username}')">
+                            <i class="fas fa-sync-alt"></i> Tekrar Giriş Yap
+                        </button>
+                    ` : ''}
+                    <button class="btn btn-warning" onclick="toggleToken('${token.username}')">
+                        <i class="fas fa-toggle-${token.is_active ? 'off' : 'on'}"></i> ${token.is_active ? 'Pasif Yap' : 'Aktif Yap'}
+                    </button>
+                    <button class="btn btn-success" onclick="validateToken('${token.username}')">
+                        <i class="fas fa-check-circle"></i> Doğrula
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteToken('${token.username}')">
+                        <i class="fas fa-trash"></i> Sil
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        async function toggleToken(username) {
+            try {
+                const response = await fetch('/admin/toggle_token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    loadTokens();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Bir hata oluştu: ' + error.message, 'error');
+            }
+        }
+
+        async function validateToken(username) {
+            showAlert('Token doğrulanıyor...', 'info');
+
+            try {
+                const response = await fetch('/admin/validate_token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.is_valid) {
+                        showAlert(`✓ ${username} için token geçerli!`, 'success');
+                    } else {
+                        showAlert(`✗ ${username} için token geçersiz! Otomatik olarak pasif yapıldı.`, 'error');
+                        loadTokens();
+                    }
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Bir hata oluştu: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteToken(username) {
+            if (!confirm(`⚠️ ${username} için tokeni silmek istediğinizden emin misiniz?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/admin/delete_token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    loadTokens();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Bir hata oluştu: ' + error.message, 'error');
+            }
+        }
+
+        document.getElementById('addTokenForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                token: document.getElementById('token').value.trim(),
+                android_id: document.getElementById('android_id').value.trim(),
+                user_agent: document.getElementById('user_agent').value.trim(),
+                password: document.getElementById('password').value.trim(),
+                is_active: true,
+                added_at: new Date().toISOString()
+            };
+
+            if (!formData.token || !formData.android_id || !formData.user_agent) {
+                showAlert('Lütfen tüm alanları doldurun!', 'error');
+                return;
+            }
+
+            showAlert('Token doğrulanıyor ve kullanıcı adı alınıyor...', 'info');
+
+            try {
+                const response = await fetch('/admin/add_token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const successMsg = data.username && data.full_name
+                        ? `✓ Token başarıyla eklendi: @${data.username} (${data.full_name})`
+                        : data.message;
+                    showAlert(successMsg, 'success');
+                    document.getElementById('addTokenForm').reset();
+                    loadTokens();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Bir hata oluştu: ' + error.message, 'error');
+            }
+        });
+
+        // Tekrar giriş yap
+        async function reloginToken(username) {
+            if (!confirm(`@${username} için tekrar giriş yapılacak ve token yenilenecek. Devam edilsin mi?`)) {
+                return;
+            }
+
+            showAlert('Tekrar giriş yapılıyor...', 'info');
+
+            try {
+                const response = await fetch('/admin/relogin_token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    loadTokens();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Bir hata oluştu: ' + error.message, 'error');
+            }
+        }
+
+        // Token düzenleme modalini aç
+        async function editToken(username) {
+            try {
+                const response = await fetch('/admin/get_tokens');
+                const data = await response.json();
+
+                if (!data.success) {
+                    showAlert('Tokenler yüklenemedi', 'error');
+                    return;
+                }
+
+                const tokens = data.accounts || data.tokens || [];
+                const token = tokens.find(t => t.username === username);
+
+                if (!token) {
+                    showAlert('Token bulunamadı', 'error');
+                    return;
+                }
+
+                // Form alanlarını doldur
+                document.getElementById('edit_username').value = token.username;
+                document.getElementById('edit_username_display').value = '@' + token.username + (token.full_name ? ' (' + token.full_name + ')' : '');
+                document.getElementById('edit_token').value = token.token;
+                document.getElementById('edit_android_id').value = token.android_id_yeni;
+                document.getElementById('edit_user_agent').value = token.user_agent;
+
+                // Modalı aç
+                document.getElementById('editModal').classList.add('show');
+
+            } catch (error) {
+                showAlert('Bir hata oluştu: ' + error.message, 'error');
+            }
+        }
+
+        // Modalı kapat
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('show');
+        }
+
+        // Modal dışına tıklanınca kapat
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target.id === 'editModal') {
+                closeEditModal();
+            }
+        });
+
+        // ESC tuşuyla modal kapat
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeEditModal();
+            }
+        });
+
+        // Düzenleme formunu gönder
+        document.getElementById('editTokenForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('edit_username').value;
+            const formData = {
+                username: username,
+                token: document.getElementById('edit_token').value.trim(),
+                android_id: document.getElementById('edit_android_id').value.trim(),
+                user_agent: document.getElementById('edit_user_agent').value.trim()
+            };
+
+            if (!formData.token || !formData.android_id || !formData.user_agent) {
+                showAlert('Lütfen tüm alanları doldurun!', 'error');
+                return;
+            }
+
+            showAlert('Token güncelleniyor...', 'info');
+
+            try {
+                const response = await fetch('/admin/update_token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    closeEditModal();
+                    loadTokens();
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Bir hata oluştu: ' + error.message, 'error');
+            }
+        });
+
+        // Sayfa yüklenirken tokenleri yükle
+        loadTokens();
+
+        // Her 30 saniyede bir otomatik yenile
+        setInterval(loadTokens, 30000);
+    </script>
+</body>
+
+</html>

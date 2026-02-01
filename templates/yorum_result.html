@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eksikler</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #0a0a1a 50%, #0d0d1f 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(30, 30, 60, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(20, 20, 50, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-card h1 {
+            color: #fff;
+            font-weight: 600;
+            font-size: 28px;
+        }
+
+        #elemanSayisi {
+            color: #fbbf24;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border-radius: 12px;
+            padding: 12px 16px 12px 45px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #7877c6;
+            box-shadow: 0 0 0 0.2rem rgba(120, 119, 198, 0.25);
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            z-index: 2;
+        }
+
+        .list-group-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            margin-bottom: 10px;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+        }
+
+        .list-group-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(120, 119, 198, 0.3);
+            transform: translateX(5px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-weight: 600;
+            color: #fff;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #252538 0%, #1a1a2e 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            min-width: 300px;
+            max-width: 600px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .notification.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .notification i {
+            margin-right: 10px;
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8 col-xl-7">
+                <div class="result-card">
+                    <div class="text-center mb-4">
+                        <h1 class="mb-3">
+                            <i class="fas fa-user-minus me-2"></i>Eksikler
+                        </h1>
+                        <span id="elemanSayisi" class="d-block mb-3"></span>
+                        
+                        <!-- Arama Girişi -->
+                        <div class="search-container mb-3">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="searchInput" placeholder="Kullanıcı adı ara..." 
+                                   class="search-input" onkeyup="filterList()">
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="kopyalaListeyi()">
+                            <i class="fas fa-copy me-2"></i>Listeyi Kopyala
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <ul class="list-group list-group-flush" id="eksiklerListesi">
+                            {% for eksik in eksikler %}
+                            <li class="list-group-item">
+                                <i class="fas fa-user me-2"></i><strong>{{ eksik }}</strong>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-message"></span>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let notificationTimeout; // Bildirim zamanlayıcısı
+
+        function kopyalaListeyi() {
+            var listeElemanları = document.getElementById('eksiklerListesi').getElementsByTagName('li');
+            var listeMetni = '';
+
+            // Her bir liste elemanına @ ekleyerek liste metnini oluştur
+            for (let i = 0; i < listeElemanları.length; i++) {
+                listeMetni += '@' + listeElemanları[i].innerText.trim(); // @ ekle
+                if (i < listeElemanları.length - 1) {
+                    listeMetni += '\n'; // Her bir elemandan sonra yeni satır
+                }
+            }
+
+            // Samsung uyumlu kopyalama (fallback mekanizması)
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                // Modern API (Poco X3 Pro gibi telefonlar)
+                navigator.clipboard.writeText(listeMetni)
+                    .then(() => {
+                        var elemanSayisi = listeElemanları.length;
+                        showNotification(`✓ Liste kopyalandı! Toplam eksik sayısı: ${elemanSayisi}`);
+                    })
+                    .catch(err => {
+                        console.log('Modern API başarısız, eski metod deneniyor...', err);
+                        // Eski metod ile tekrar dene (Samsung A25 için)
+                        fallbackCopyTextToClipboard(listeMetni);
+                    });
+            } else {
+                // Eski metod (Samsung Internet Browser için)
+                fallbackCopyTextToClipboard(listeMetni);
+            }
+        }
+
+        // Samsung ve eski tarayıcılar için fallback fonksiyonu
+        function fallbackCopyTextToClipboard(text) {
+            var textArea = document.createElement('textarea');
+            textArea.value = text;
+            
+            // Ekrandan gizle
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.width = '2em';
+            textArea.style.height = '2em';
+            textArea.style.padding = '0';
+            textArea.style.border = 'none';
+            textArea.style.outline = 'none';
+            textArea.style.boxShadow = 'none';
+            textArea.style.background = 'transparent';
+            textArea.style.opacity = '0';
+            
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                var successful = document.execCommand('copy');
+                var msg = successful ? '✓ Liste kopyalandı!' : '✗ Kopyalama başarısız!';
+                
+                if (successful) {
+                    var elemanSayisi = document.getElementById('eksiklerListesi').getElementsByTagName('li').length;
+                    showNotification(`✓ Liste kopyalandı! Toplam eksik sayısı: ${elemanSayisi}`);
+                } else {
+                    showNotification('✗ Kopyalama başarısız! Tarayıcınız desteklemiyor.');
+                }
+            } catch (err) {
+                console.error('Fallback kopyalama başarısız:', err);
+                showNotification('✗ Kopyalama başarısız: ' + err.message);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function filterList() {
+            var input = document.getElementById('searchInput').value.toLowerCase();
+            var listeElemanları = document.getElementById('eksiklerListesi').getElementsByTagName('li');
+
+            // Her bir liste elemanını kontrol et
+            for (let i = 0; i < listeElemanları.length; i++) {
+                let eleman = listeElemanları[i];
+                let textValue = eleman.innerText.toLowerCase();
+
+                // Eğer arama terimi elemanın içindeyse, göster; değilse gizle
+                if (textValue.indexOf(input) > -1) {
+                    eleman.style.display = '';
+                } else {
+                    eleman.style.display = 'none';
+                }
+            }
+
+            // Eleman sayısını güncelle
+            var visibleCount = Array.from(listeElemanları).filter(eleman => eleman.style.display !== 'none').length;
+            document.getElementById('elemanSayisi').innerText = 'Eksik Sayısı: ' + visibleCount;
+        }
+
+        function showNotification(message) {
+            var notification = document.getElementById('notification');
+            document.getElementById('notification-message').innerText = message;
+
+            // Eğer bildirim açıksa, gizlemeden önce zamanlayıcıyı sıfırla
+            if (notification.classList.contains('visible')) {
+                clearTimeout(notificationTimeout);
+                notification.classList.remove('visible');
+                setTimeout(() => {
+                    notification.classList.remove('hide');
+                }, 500); // 0.5 saniye sonra gizle
+            }
+
+            // Bildirimi göster
+            notification.classList.add('visible');
+
+            // 3 saniye sonra kaybolması için zamanlayıcı ayarla
+            notificationTimeout = setTimeout(() => {
+                notification.classList.remove('visible'); // Bildirimi gizle
+                setTimeout(() => {
+                    notification.style.display = 'none'; // Bildirimi gizle
+                }, 500); // 0.5 saniye sonra gizle
+            }, 3000); // 3 saniye sonra kaybol
+        }
+
+        // Eleman sayısını gösteren fonksiyon
+        window.onload = function () {
+            var elemanSayisi = document.getElementById('eksiklerListesi').getElementsByTagName('li').length;
+            document.getElementById('elemanSayisi').innerText = 'Eksik Sayısı: ' + elemanSayisi;
+        };
+    </script>
+</body>
+
+</html>

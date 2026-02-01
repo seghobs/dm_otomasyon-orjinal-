@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonuçlar - DM Grup Analizi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #0d0d1f 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #fff;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+        
+        /* Error Styles */
+        .error-box {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .error-box i {
+            font-size: 48px;
+            color: rgba(231, 76, 60, 0.8);
+            margin-bottom: 15px;
+        }
+        
+        .error-box p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            margin: 0;
+        }
+        
+        /* Results Container */
+        .results-header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .results-header h2 {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .copy-btn {
+            background: rgba(52, 152, 219, 0.2);
+            border: 1px solid rgba(52, 152, 219, 0.4);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(52, 152, 219, 0.3);
+            border-color: rgba(52, 152, 219, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .copy-btn.copied {
+            background: rgba(39, 174, 96, 0.3);
+            border-color: rgba(39, 174, 96, 0.5);
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .result-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-left-color: #764ba2;
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .result-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .profile-picture {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            flex-shrink: 0;
+        }
+        
+        .result-info {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .result-info h3 {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .result-info p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin: 4px 0;
+        }
+        
+        .result-info small {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+        }
+        
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: rgba(120, 119, 198, 0.2);
+            color: #fff;
+            border: 1px solid rgba(120, 119, 198, 0.4);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background: rgba(120, 119, 198, 0.3);
+            border-color: rgba(120, 119, 198, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .empty-state {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 60px 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .empty-state i {
+            font-size: 64px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin-top: 100px;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .copy-btn {
+                width: 100%;
+            }
+            
+            .result-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-picture {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .result-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .back-btn {
+                position: static;
+                display: inline-block;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="/dm_analiz" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Yeni Analiz
+    </a>
+    
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-comments"></i> DM Grup Analizi Sonuçları</h1>
+            {% if date_str %}
+            <p><i class="fas fa-calendar"></i> {{ date_str }}</p>
+            {% endif %}
+        </div>
+        
+        {% if error %}
+        <div class="error-box">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>{{ error }}</p>
+        </div>
+        <div class="action-buttons">
+            <a href="/dm_analiz" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Tekrar Dene
+            </a>
+            <a href="/" class="btn">
+                <i class="fas fa-home"></i> Ana Sayfa
+            </a>
+        </div>
+        {% else %}
+        
+        {% if results %}
+        <div class="results-header">
+            <h2><i class="fas fa-share-alt"></i> Paylaşımlar ({{ results|length }})</h2>
+            <button class="copy-btn" onclick="copyUsernames()">
+                <i class="fas fa-copy"></i> Kullanıcı Adlarını Kopyala
+            </button>
+        </div>
+        
+        {% for result in results %}
+        <div class="result-card">
+            <div class="result-content">
+                {% if result.profile_picture and result.profile_picture != 'empty' %}
+                <img src="{{ url_for('profile_picture', url=result.profile_picture) }}" 
+                     alt="Profile" 
+                     class="profile-picture"
+                     onerror="this.style.display='none'">
+                {% else %}
+                <div class="profile-picture" style="background: rgba(102, 126, 234, 0.3); display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-user" style="font-size: 32px; color: rgba(255, 255, 255, 0.5);"></i>
+                </div>
+                {% endif %}
+                
+                <div class="result-info">
+                    <h3>
+                        <i class="fas fa-user-circle"></i> 
+                        {% if result.username and result.username != 'empty' %}
+                            @{{ result.username }}
+                        {% else %}
+                            @{{ result.sender_username }}
+                        {% endif %}
+                    </h3>
+                    
+                    {% if result.sender_info %}
+                    <p>
+                        <i class="fas fa-share"></i> 
+                        <strong>Kim Paylaştı:</strong> {{ result.sender_info }}
+                    </p>
+                    {% endif %}
+                    
+                    <p>
+                        <i class="fas fa-clock"></i> 
+                        <strong>Paylaşım Saati:</strong> 
+                        {{ result.item_date.strftime('%Y-%m-%d %H:%M:%S') }}
+                    </p>
+                </div>
+                
+                <div class="result-actions">
+                    {% if result.short_code and result.short_code != 'empty' %}
+                    <a href="https://www.instagram.com/p/{{ result.short_code }}" 
+                       target="_blank" 
+                       class="btn btn-primary">
+                        <i class="fas fa-external-link-alt"></i> Paylaşımı Gör
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div class="action-buttons">
+            <a href="/dm_analiz" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Yeni Analiz
+            </a>
+            <a href="/" class="btn">
+                <i class="fas fa-home"></i> Ana Sayfa
+            </a>
+        </div>
+        
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>Paylaşım Bulunamadı</h3>
+            <p>Bu tarihte seçilen grupta paylaşım bulunamadı.</p>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="/dm_analiz" class="btn btn-primary">
+                <i class="fas fa-search"></i> Yeni Arama Yap
+            </a>
+            <a href="/" class="btn">
+                <i class="fas fa-home"></i> Ana Sayfa
+            </a>
+        </div>
+        {% endif %}
+        
+        {% endif %}
+    </div>
+    
+    <script>
+        function copyUsernames() {
+            // Paylaşımı yapan kişilerin kullanıcı adlarını al
+            var usernames = [
+                {% for result in results %}
+                    {% if result.sender_username and result.sender_username != 'empty' %}
+                        '{{ result.sender_username }}'{% if not loop.last %}, {% endif %}
+                    {% endif %}
+                {% endfor %}
+            ].filter(Boolean);
+            
+            if (usernames.length === 0) {
+                alert('⚠️ Geçerli kullanıcı bulunamadı!');
+                return;
+            }
+            
+            var text = usernames.join('\n');
+            
+            // Samsung uyumlu kopyalama (fallback mekanizması)
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                // Modern API (Poco X3 Pro gibi telefonlar)
+                navigator.clipboard.writeText(text).then(() => {
+                    const btn = document.querySelector('.copy-btn');
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Kopyalandı!';
+                    btn.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('copied');
+                    }, 2000);
+                }).catch(err => {
+                    console.log('Modern API başarısız, eski metod deneniyor...', err);
+                    // Eski metod ile tekrar dene (Samsung A25 için)
+                    fallbackCopyTextToClipboard(text);
+                });
+            } else {
+                // Eski metod (Samsung Internet Browser için)
+                fallbackCopyTextToClipboard(text);
+            }
+        }
+
+        // Samsung ve eski tarayıcılar için fallback fonksiyonu
+        function fallbackCopyTextToClipboard(text) {
+            var textArea = document.createElement('textarea');
+            textArea.value = text;
+            
+            // Ekrandan gizle
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.width = '2em';
+            textArea.style.height = '2em';
+            textArea.style.padding = '0';
+            textArea.style.border = 'none';
+            textArea.style.outline = 'none';
+            textArea.style.boxShadow = 'none';
+            textArea.style.background = 'transparent';
+            textArea.style.opacity = '0';
+            
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                var successful = document.execCommand('copy');
+                
+                if (successful) {
+                    const btn = document.querySelector('.copy-btn');
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Kopyalandı!';
+                    btn.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('copied');
+                    }, 2000);
+                } else {
+                    alert('✗ Kopyalama başarısız! Tarayıcınız desteklemiyor.');
+                }
+            } catch (err) {
+                console.error('Fallback kopyalama başarısız:', err);
+                alert('✗ Kopyalama başarısız: ' + err.message);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+    </script>
+</body>
+</html>

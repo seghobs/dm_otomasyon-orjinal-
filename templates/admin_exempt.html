@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muaf Listesi Yönetimi | Admin Paneli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #0d0d1f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-control {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            color: #fff;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0 20px;
+            color: #000;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .user-list {
+            list-style: none;
+        }
+
+        .user-item {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete-btn {
+            background: rgba(255, 59, 48, 0.1);
+            color: #ff3b30;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 59, 48, 0.2);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1><i class="fas fa-shield-alt"></i> Muaf Tutulanlar</h1>
+
+        <p style="margin-bottom: 20px; text-align: center; font-size: 13px; color: #ccc;">Buraya eklenen kullanıcılar,
+            analiz sonuçlarında "Eksik" listesinde asla görünmezler.</p>
+
+        <form action="/admin/muaf/ekle" method="POST" class="add-form">
+            <input type="text" name="username" class="form-control" placeholder="Kullanıcı Adı (örn: kullanici1)"
+                required>
+            <button type="submit" class="btn"><i class="fas fa-plus"></i> Ekle</button>
+        </form>
+
+        <ul class="user-list">
+            {% for user in users %}
+            <li class="user-item">
+                <span>@{{ user }}</span>
+                <form action="/admin/muaf/sil" method="POST" style="display:inline;">
+                    <input type="hidden" name="username" value="{{ user }}">
+                    <button type="submit" class="delete-btn" title="Sil"><i class="fas fa-trash"></i></button>
+                </form>
+            </li>
+            {% else %}
+            <li style="text-align: center; padding: 20px; color: rgba(255,255,255,0.3);">Heniüz kimse eklenmemiş.</li>
+            {% endfor %}
+        </ul>
+
+        <a href="/admin/dashboard" class="back-link"><i class="fas fa-arrow-left"></i> Panele Dön</a>
+    </div>
+</body>
+
+</html>
