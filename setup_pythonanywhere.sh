@@ -34,7 +34,7 @@ echo "[OK] Temizlendi"
 
 # 2. GitHub'dan indir
 echo "[2/3] GitHub'dan indiriliyor..."
-git clone https://github.com/seghobs/dmotomas.git ~/mysite
+git clone https://github.com/seghobs/dm_otomasyon-orjinal-.git ~/mysite
 echo "[OK] Indirildi"
 
 # 3. Izinleri ayarla ve veritabanini hazirla
